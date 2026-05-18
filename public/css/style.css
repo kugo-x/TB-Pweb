@@ -1,0 +1,8 @@
+/*
+ * style.css — FTI Aset Ruangan
+ * File ini hanya menyimpan override/tambahan khusus.
+ * Design system utama ditangani oleh Basecoat UI (basecoat.cdn.min.css).
+ */
+
+/* ─── Google Fonts (jika tidak di-load di EJS) ──────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');

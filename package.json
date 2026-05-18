@@ -1,0 +1,21 @@
+{
+  "name": "fti-aset-ruangan",
+  "version": "1.0.0",
+  "description": "Sistem Manajemen Aset Ruangan FTI",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "keywords": ["expressjs", "mysql2", "ejs", "acl"],
+  "author": "FTI",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "multer": "^2.1.1",
+    "mysql2": "^3.14.1"
+  }
+}

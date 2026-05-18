@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Login ke sistem manajemen aset ruangan FTI" />
+  <title>Login — FTI Aset Ruangan</title>
+
+  <!-- Basecoat UI via CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@0.3.11/dist/basecoat.cdn.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/basecoat-css@0.3.11/dist/js/all.min.js" defer></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" defer></script>
+
+  <style>
+    /* ── Override Basecoat vars → strict Black & White ── */
+    :root,
+    html.dark {
+      --background:        0 0% 4%;
+      --foreground:        0 0% 97%;
+      --card:              0 0% 8%;
+      --card-foreground:   0 0% 97%;
+      --popover:           0 0% 8%;
+      --popover-foreground:0 0% 97%;
+      --primary:           0 0% 97%;
+      --primary-foreground:0 0% 5%;
+      --secondary:         0 0% 13%;
+      --secondary-foreground: 0 0% 90%;
+      --muted:             0 0% 11%;
+      --muted-foreground:  0 0% 52%;
+      --accent:            0 0% 15%;
+      --accent-foreground: 0 0% 97%;
+      --destructive:       0 72% 51%;
+      --destructive-foreground: 0 0% 97%;
+      --border:            0 0% 18%;
+      --input:             0 0% 11%;
+      --ring:              0 0% 97%;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: hsl(0 0% 4%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Grid noise texture ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(hsl(0 0% 100% / 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, hsl(0 0% 100% / 0.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Glow blobs ── */
+    .glow-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-blob-1 {
+      width: 500px; height: 500px;
+      top: -160px; left: -160px;
+      background: hsl(0 0% 100% / 0.04);
+      animation: drift 12s ease-in-out infinite;
+    }
+    .glow-blob-2 {
+      width: 360px; height: 360px;
+      bottom: -100px; right: -100px;
+      background: hsl(0 0% 100% / 0.03);
+      animation: drift 9s ease-in-out infinite reverse;
+    }
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0); }
+      50%       { transform: translate(30px, -30px); }
+    }
+
+    /* ── Card wrapper ── */
+    .login-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Card overrides ── */
+    .login-card {
+      background: hsl(0 0% 8%);
+      border: 1px solid hsl(0 0% 100% / 0.1);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px hsl(0 0% 100% / 0.04),
+        0 32px 80px hsl(0 0% 0% / 0.6),
+        0 8px 24px hsl(0 0% 0% / 0.4);
+    }
+
+    /* ── Top accent bar ── */
+    .card-accent-bar {
+      height: 3px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        hsl(0 0% 80%) 30%,
+        hsl(0 0% 100%) 50%,
+        hsl(0 0% 80%) 70%,
+        transparent 100%);
+    }
+
+    .card-body {
+      padding: 2.25rem 2rem 2rem;
+    }
+
+    /* ── Logo mark ── */
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .logo-mark {
+      width: 60px;
+      height: 60px;
+      background: hsl(0 0% 97%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 32px hsl(0 0% 100% / 0.15);
+      position: relative;
+    }
+    .logo-mark::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, hsl(0 0% 100% / 0.2), transparent);
+      pointer-events: none;
+    }
+
+    .logo-text-group { text-align: center; }
+
+    .logo-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: hsl(0 0% 97%);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-subtitle {
+      font-size: 0.8rem;
+      color: hsl(0 0% 48%);
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      border: none;
+      height: 1px;
+      background: hsl(0 0% 100% / 0.08);
+      margin: 0 0 1.75rem;
+    }
+
+    /* ── Welcome text ── */
+    .welcome-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: hsl(0 0% 97%);
+      margin-bottom: 0.3rem;
+    }
+    .welcome-sub {
+      font-size: 0.8125rem;
+      color: hsl(0 0% 48%);
+      margin-bottom: 1.75rem;
+      line-height: 1.5;
+    }
+
+    /* ── Form fields ── */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1.125rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: hsl(0 0% 70%);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap .input {
+      width: 100%;
+      padding-left: 2.75rem;
+      background: hsl(0 0% 11%);
+      border-color: hsl(0 0% 100% / 0.1);
+      color: hsl(0 0% 97%);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap .input:focus {
+      border-color: hsl(0 0% 97%);
+      box-shadow: 0 0 0 3px hsl(0 0% 97% / 0.08);
+      outline: none;
+    }
+    .input-wrap .input::placeholder {
+      color: hsl(0 0% 32%);
+    }
+    .input-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: hsl(0 0% 40%);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    /* ── Submit button ── */
+    .btn-login {
+      width: 100%;
+      background: hsl(0 0% 97%);
+      color: hsl(0 0% 5%);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      letter-spacing: -0.2px;
+    }
+    .btn-login:hover {
+      background: hsl(0 0% 88%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px hsl(0 0% 0% / 0.4);
+    }
+    .btn-login:active {
+      transform: translateY(0);
+    }
+    .btn-login:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Error alert ── */
+    .error-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding: 0.875rem 1rem;
+      background: hsl(0 72% 51% / 0.12);
+      border: 1px solid hsl(0 72% 51% / 0.35);
+      border-radius: 0.625rem;
+      margin-bottom: 1.5rem;
+      color: hsl(0 72% 70%);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+    .error-alert svg { flex-shrink: 0; margin-top: 1px; }
+
+    /* ── Footer ── */
+    .card-foot {
+      padding: 1rem 2rem;
+      border-top: 1px solid hsl(0 0% 100% / 0.06);
+      background: hsl(0 0% 6%);
+      text-align: center;
+    }
+    .card-foot p {
+      font-size: 11px;
+      color: hsl(0 0% 36%);
+      letter-spacing: 0.3px;
+    }
+    .card-foot span {
+      color: hsl(0 0% 52%);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-blob glow-blob-1"></div>
+  <div class="glow-blob glow-blob-2"></div>
+
+  <div class="login-wrapper">
+    <div class="login-card">
+
+      <!-- Top accent bar -->
+      <div class="card-accent-bar"></div>
+
+      <div class="card-body">
+
+        <!-- Logo -->
+        <div class="logo-wrap">
+          <div class="logo-mark">🏛️</div>
+          <div class="logo-text-group">
+            <div class="logo-title">FTI Aset Ruangan</div>
+            <div class="logo-subtitle">Sistem Manajemen Aset &amp; Ruangan</div>
+          </div>
+        </div>
+
+        <hr class="section-divider" />
+
+        <div class="welcome-title">Selamat Datang 👋</div>
+        <div class="welcome-sub">Masukkan kredensial Anda untuk mengakses sistem.</div>
+
+        <!-- Error Alert -->
+        <% if (error) { %>
+          <div class="error-alert" role="alert" id="alert-error">
+            <i data-lucide="triangle-alert" style="width:15px;height:15px;"></i>
+            <span><%= error %></span>
+          </div>
+        <% } %>
+
+        <!-- Login Form -->
+        <form action="/login" method="POST" id="login-form" novalidate>
+
+          <div class="field-group">
+            <!-- Email -->
+            <div>
+              <label for="email" class="field-label">Alamat Email</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <i data-lucide="mail" style="width:15px;height:15px;"></i>
+                </span>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="input"
+                  placeholder="admin@fti.com"
+                  value="<%= typeof locals.email !== 'undefined' ? email : '' %>"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label for="password" class="field-label">Password</label>
+              <div class="input-wrap">
+                <span class="input-icon">
+                  <i data-lucide="lock" style="width:15px;height:15px;"></i>
+                </span>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="input"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login" id="btn-login">
+            <span id="btn-text">Masuk ke Sistem</span>
+            <i data-lucide="arrow-right" id="btn-icon" style="width:16px;height:16px;"></i>
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Card Footer -->
+      <div class="card-foot">
+        <p>Fakultas Teknologi Informasi &nbsp;·&nbsp; <span>Sistem Informasi</span></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    const form     = document.getElementById('login-form');
+    const btnText  = document.getElementById('btn-text');
+    const btnLogin = document.getElementById('btn-login');
+
+    form.addEventListener('submit', function () {
+      btnText.textContent = 'Memproses...';
+      btnLogin.disabled   = true;
+    });
+  </script>
+
+</body>
+</html>
